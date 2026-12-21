@@ -33,6 +33,31 @@ const PRODUTOS = [
     "link": "https://s.shopee.com.br/4LLsx6QFsS",
     "categoria": "Cozinha",
     "precoAntigo": 68.2,
-    "destaque": true
+    "video": true
+  },
+  {
+    "nome": "Procesador Manual de Alimentos",
+    "preco": 25.94,
+    "imagem": "https://down-br.img.susercontent.com/file/sg-11134201-8259u-mtlxfqm6ulu058.webp",
+    "link": "https://s.shopee.com.br/40j2bS6L1p",
+    "categoria": "Cozinha"
+  },
+  {
+    "nome": "Fatiador Multifuncional Inox 16 em 1",
+    "preco": 29.99,
+    "imagem": "https://down-br.img.susercontent.com/file/br-11134207-81z1k-mhjfa9ir0mbq21.webp",
+    "link": "https://s.shopee.com.br/qm0oqyK3Z",
+    "categoria": "Cozinha",
+    "precoAntigo": 79,
+    "midia": "https://down-zl-br.vod.susercontent.com/api/v4/11110105/mms/br-11110105-6v65c-mhjfdrjr8bnn6c.16004351773109716.mp4"
+  },
+  {
+    "nome": "Cozedor De Ovos Portátil Elétrico Cozinha A Vapor 110v/220v",
+    "preco": 29.98,
+    "imagem": "https://down-br.img.susercontent.com/file/br-11134207-7r98o-mbxi2wd1amvtfc@resize_w450_nl.webp",
+    "link": "https://s.shopee.com.br/2BHOPaYmBE",
+    "categoria": "Cozinha",
+    "precoAntigo": 100,
+    "midia": "https://down-ws-br.vod.susercontent.com/api/v4/11110105/mms/br-11110105-6kfkr-mbuxv05wtew7e7.16000081751802902.mp4"
   }
 ];
