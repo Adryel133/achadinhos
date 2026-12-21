@@ -140,7 +140,16 @@ https://s.shopee.com.br/xyz | Organizador de Gaveta | 14,90 | | | Organização 
   }
 
   const real = v => Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-  const num = s => parseFloat(String(s).replace(/\./g, "").replace(",", ".")) || 0;
+  // Entende 53,19 / 53.19 / R$ 1.234,50 / 1,234.50
+  const num = s => {
+    let t = String(s ?? "").replace(/[^\d,.]/g, "");
+    if (!t) return 0;
+    const v = t.lastIndexOf(","), p = t.lastIndexOf(".");
+    if (v > p) t = t.replace(/\./g, "").replace(",", ".");
+    else if (p > v && v >= 0) t = t.replace(/,/g, "");
+    else if (p >= 0 && !/\.\d{1,2}$/.test(t)) t = t.replace(/\./g, "");
+    return parseFloat(t) || 0;
+  };
   const desconto = p => p.precoAntigo > p.preco ? Math.round((1 - p.preco / p.precoAntigo) * 100) : 0;
   // Se o produto tiver GIF ou vídeo, troca a foto por ele
   function aplicarMidia(img, p) {
@@ -283,6 +292,7 @@ https://s.shopee.com.br/xyz | Organizador de Gaveta | 14,90 | | | Organização 
         const c = l.split(l.includes("\t") ? "\t" : "|").map(s => s.trim());
         const [link, nome, preco, antigo, imagem, categoria, midia] = c;
         const v = num(preco);
+        if (/^link/i.test(link || "")) return; // linha de títulos da planilha
         if (!link || !/^https?:/i.test(link) || !nome || !v) { pulou++; return; }
         const p = { nome, preco: v, imagem: imagem || "", link, categoria: categoria || "Outros" };
         if (num(antigo)) p.precoAntigo = num(antigo);
