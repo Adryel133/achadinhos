@@ -90,6 +90,15 @@
       </div>
       <div id="aviso"></div>
     </form>
+    <details style="margin-top:14px">
+      <summary style="font-weight:700;cursor:pointer">📦 Importar vários de uma vez</summary>
+      <p style="font-size:.85rem;margin:8px 0;line-height:1.4">Um produto por linha, nesta ordem, separando com <b>|</b> (ou colando de uma planilha):<br>
+      <code>link | nome | preço | preço antigo | link da foto | categoria | link do GIF</code><br>
+      Só link, nome e preço são obrigatórios. Pode deixar o resto vazio.</p>
+      <textarea id="fLote" rows="7" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:8px;font-size:.85rem" placeholder="https://s.shopee.com.br/abc | Frigideira Preto Cobre | 53,19 | 68,20 | https://...foto.jpg | Cozinha |
+https://s.shopee.com.br/xyz | Organizador de Gaveta | 14,90 | | | Organização |"></textarea>
+      <button class="b1" type="button" id="importar" style="margin-top:8px">Importar lista</button>
+    </details>
   </section>
 
   <section id="secDia"></section>
@@ -264,6 +273,25 @@
       salvar(); tudo();
       e.target.reset();
       aviso("✅ Produto adicionado! Quando terminar, toque em Copiar produtos.js");
+    };
+
+    document.getElementById("importar").onclick = () => {
+      const linhas = document.getElementById("fLote").value.split(/\r?\n/);
+      let ok = 0, pulou = 0;
+      linhas.forEach(l => {
+        if (!l.trim()) return;
+        const c = l.split(l.includes("\t") ? "\t" : "|").map(s => s.trim());
+        const [link, nome, preco, antigo, imagem, categoria, midia] = c;
+        const v = num(preco);
+        if (!link || !/^https?:/i.test(link) || !nome || !v) { pulou++; return; }
+        const p = { nome, preco: v, imagem: imagem || "", link, categoria: categoria || "Outros" };
+        if (num(antigo)) p.precoAntigo = num(antigo);
+        if (midia) p.midia = midia;
+        produtos.push(p); ok++;
+      });
+      salvar(); tudo();
+      if (ok) document.getElementById("fLote").value = "";
+      aviso(`✅ ${ok} produto(s) importado(s)` + (pulou ? `, ${pulou} linha(s) com erro ficaram de fora` : "") + ". Depois toque em Copiar produtos.js");
     };
 
     document.getElementById("copiar").onclick = async () => {
