@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Achadinhos da Casa</title>
+<script src="produtos.js"></script>
+<style>
+  :root { --laranja:#ee4d2d; --escuro:#1f1f1f; --cinza:#f4f4f4; --amarelo:#ffd424; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--cinza); color:var(--escuro); }
+  header { background:var(--laranja); color:#fff; padding:22px 16px 18px; text-align:center; }
+  header h1 { font-size:1.6rem; }
+  header p { opacity:.92; margin-top:4px; font-size:.95rem; }
+  .insta { display:inline-flex; align-items:center; gap:6px; margin-top:12px; background:#fff; color:var(--laranja); text-decoration:none; font-weight:700; padding:8px 16px; border-radius:20px; font-size:.9rem; }
+  .wrap { max-width:1100px; margin:0 auto; padding:0 12px; }
+  h2.sec { font-size:1.1rem; margin:20px 0 10px; }
+
+  /* Achado do dia */
+  .dia { margin-top:16px; background:#fff; border-radius:14px; overflow:hidden; display:flex; box-shadow:0 2px 8px rgba(0,0,0,.1); border:2px solid var(--amarelo); }
+  .dia img { width:42%; max-width:260px; aspect-ratio:1; object-fit:cover; background:#eee; }
+  .dia .info { padding:14px; display:flex; flex-direction:column; gap:8px; flex:1; }
+  .tag { align-self:flex-start; background:var(--amarelo); color:var(--laranja); font-weight:800; font-size:.8rem; padding:4px 9px; border-radius:6px; }
+  .dia .nome { font-size:1.05rem; font-weight:600; -webkit-line-clamp:3; }
+
+  /* Vi no vídeo */
+  .linha-rolagem { display:flex; gap:10px; overflow-x:auto; padding-bottom:6px; scroll-snap-type:x mandatory; }
+  .linha-rolagem .card { flex:none; width:150px; scroll-snap-align:start; }
+
+  .barra { margin-top:18px; display:flex; flex-direction:column; gap:10px; }
+  .barra input { width:100%; padding:12px 14px; border-radius:10px; border:1px solid #ddd; font-size:1rem; }
+  .cats { display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; }
+  .cats button { flex:none; border:1px solid var(--laranja); background:#fff; color:var(--laranja); padding:7px 14px; border-radius:20px; font-size:.9rem; cursor:pointer; }
+  .cats button.ativo { background:var(--laranja); color:#fff; }
+
+  .grade { margin:12px 0 30px; display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:12px; }
+  .card { background:#fff; border-radius:12px; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 1px 4px rgba(0,0,0,.08); position:relative; }
+  .card img { width:100%; aspect-ratio:1; object-fit:cover; background:#eee; }
+  .selo { position:absolute; top:8px; left:8px; background:var(--amarelo); color:var(--laranja); font-weight:700; font-size:.8rem; padding:3px 7px; border-radius:6px; }
+  .info { padding:10px; display:flex; flex-direction:column; gap:6px; flex:1; }
+  .nome { font-size:.92rem; line-height:1.25; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .precos { margin-top:auto; }
+  .antigo { color:#999; text-decoration:line-through; font-size:.8rem; }
+  .preco { color:var(--laranja); font-weight:700; font-size:1.15rem; }
+  .comprar { display:block; text-align:center; background:var(--laranja); color:#fff; text-decoration:none; padding:10px; border-radius:8px; font-weight:600; font-size:.9rem; }
+  .vazio { grid-column:1/-1; text-align:center; color:#777; padding:40px 0; }
+  footer { text-align:center; color:#888; font-size:.78rem; padding:0 16px 30px; }
+
+  /* Admin */
+  #admin { display:none; margin-top:14px; padding:14px; background:#fff; border:2px dashed var(--laranja); border-radius:12px; }
+  #admin h2 { font-size:1.1rem; margin-bottom:10px; }
+  #admin form { display:grid; gap:8px; }
+  #admin input[type=text], #admin input:not([type]) { padding:10px; border:1px solid #ccc; border-radius:8px; font-size:.95rem; }
+  #admin .linha { display:flex; gap:8px; flex-wrap:wrap; }
+  #admin label { display:flex; align-items:center; gap:6px; font-size:.95rem; }
+  #admin button { padding:10px 14px; border:none; border-radius:8px; font-weight:600; cursor:pointer; }
+  .b1 { background:var(--laranja); color:#fff; } .b2 { background:var(--escuro); color:#fff; } .b3 { background:#eee; }
+  .acoes { display:flex; gap:4px; flex-wrap:wrap; }
+  .acoes button { background:#222; color:#fff; border:none; border-radius:6px; font-size:.72rem; padding:6px; cursor:pointer; flex:1; }
+  #aviso { font-size:.85rem; color:green; min-height:1em; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="tituloLoja"></h1>
+  <p id="descLoja"></p>
+  <a class="insta" id="insta" target="_blank" rel="noopener" style="display:none">📸 Siga no Instagram</a>
+</header>
+
+<div class="wrap">
+  <section id="admin">
+    <h2>➕ Adicionar produto</h2>
+    <form id="form">
+      <input id="fLink" placeholder="Link de afiliado da Shopee" required>
+      <input id="fNome" placeholder="Nome do produto" required>
+      <div class="linha">
+        <input id="fPreco" placeholder="Preço (ex: 49,90)" inputmode="decimal" required style="flex:1">
+        <input id="fAntigo" placeholder="Preço antigo (opcional)" inputmode="decimal" style="flex:1">
+      </div>
+      <input id="fImg" placeholder="Link da imagem (segure na foto do produto → copiar endereço)">
+      <input id="fCat" list="listaCats" placeholder="Categoria: Cozinha, Limpeza ou Organização">
+      <datalist id="listaCats"><option value="Cozinha"><option value="Limpeza"><option value="Organização"></datalist>
+      <label><input type="checkbox" id="fVideo"> Apareceu no vídeo (vai pra "Vi no vídeo")</label>
+      <label><input type="checkbox" id="fDestaque"> Achado do dia (substitui o atual)</label>
+      <div class="linha">
+        <button class="b1" type="submit">Adicionar</button>
+        <button class="b2" type="button" id="copiar">Copiar produtos.js</button>
+        <button class="b3" type="button" id="limpar">Desfazer rascunho</button>
+      </div>
+      <div id="aviso"></div>
+    </form>
+  </section>
+
+  <section id="secDia"></section>
+
+  <section id="secVideo" style="display:none">
+    <h2 class="sec">🎬 Vi no vídeo</h2>
+    <div class="linha-rolagem" id="listaVideo"></div>
+  </section>
+
+  <div class="barra">
+    <input id="busca" type="search" placeholder="🔍 Buscar produto...">
+    <div class="cats" id="cats"></div>
+  </div>
+
+  <main class="grade" id="lista"></main>
+</div>
+<footer>Como afiliado da Shopee, posso receber comissão pelas compras feitas pelos links deste site.</footer>
+
+<script>
+  const ADMIN = new URLSearchParams(location.search).has("admin");
+  const CHAVE = "vitrine_rascunho";
+  const BARATO = 20;
+  const FIXAS = ["Todos", "Até R$ 20", "Cozinha", "Limpeza", "Organização"];
+  let produtos = PRODUTOS.slice();
+  let filtro = "Todos";
+
+  try {
+    const r = JSON.parse(localStorage.getItem(CHAVE) || "null");
+    if (ADMIN && Array.isArray(r)) produtos = r;
+  } catch (e) {}
+
+  document.title = LOJA.nome;
+  document.getElementById("tituloLoja").textContent = LOJA.nome;
+  document.getElementById("descLoja").textContent = LOJA.descricao || "";
+  if (LOJA.instagram) {
+    const a = document.getElementById("insta");
+    a.href = "https://instagram.com/" + LOJA.instagram.replace("@", "");
+    a.style.display = "inline-flex";
+  }
+
+  const real = v => Number(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  const num = s => parseFloat(String(s).replace(/\./g, "").replace(",", ".")) || 0;
+  const desconto = p => p.precoAntigo > p.preco ? Math.round((1 - p.preco / p.precoAntigo) * 100) : 0;
+  function salvar() { try { localStorage.setItem(CHAVE, JSON.stringify(produtos)); } catch (e) {} }
+  function tudo() { desenharDia(); desenharVideo(); desenharCats(); desenhar(); }
+
+  function montarCard(p, i) {
+    const card = document.createElement("div");
+    card.className = "card";
+    const d = desconto(p);
+    card.innerHTML = `
+      ${d ? `<span class="selo">-${d}%</span>` : ""}
+      <img loading="lazy" alt="">
+      <div class="info">
+        <div class="nome"></div>
+        <div class="precos">
+          ${d ? `<div class="antigo">${real(p.precoAntigo)}</div>` : ""}
+          <div class="preco">${real(p.preco)}</div>
+        </div>
+        <a class="comprar" target="_blank" rel="noopener sponsored">Comprar na Shopee</a>
+        ${ADMIN ? `<div class="acoes"><button data-a="dia">⭐ Dia</button><button data-a="video">🎬 Vídeo</button><button data-a="del">🗑</button></div>` : ""}
+      </div>`;
+    card.querySelector("img").src = p.imagem || "https://placehold.co/600x600/eeeeee/999999?text=Produto";
+    card.querySelector(".nome").textContent = p.nome;
+    card.querySelector(".comprar").href = p.link;
+    if (ADMIN) card.querySelectorAll(".acoes button").forEach(b => b.onclick = () => {
+      const a = b.dataset.a;
+      if (a === "del") { if (!confirm("Remover este produto?")) return; produtos.splice(i, 1); }
+      if (a === "dia") { const era = produtos[i].destaque; produtos.forEach(x => delete x.destaque); if (!era) produtos[i].destaque = true; }
+      if (a === "video") { produtos[i].video = !produtos[i].video; }
+      salvar(); tudo();
+    });
+    return card;
+  }
+
+  function desenharDia() {
+    const sec = document.getElementById("secDia");
+    const p = produtos.find(x => x.destaque);
+    sec.innerHTML = "";
+    if (!p) return;
+    const d = desconto(p);
+    const box = document.createElement("div");
+    box.className = "dia";
+    box.innerHTML = `
+      <img alt="">
+      <div class="info">
+        <span class="tag">🔥 ACHADO DO DIA</span>
+        <div class="nome"></div>
+        <div class="precos">
+          ${d ? `<div class="antigo">${real(p.precoAntigo)} · -${d}%</div>` : ""}
+          <div class="preco">${real(p.preco)}</div>
+        </div>
+        <a class="comprar" target="_blank" rel="noopener sponsored">Quero esse!</a>
+      </div>`;
+    box.querySelector("img").src = p.imagem || "https://placehold.co/600x600/eeeeee/999999?text=Produto";
+    box.querySelector(".nome").textContent = p.nome;
+    box.querySelector(".comprar").href = p.link;
+    sec.appendChild(box);
+  }
+
+  function desenharVideo() {
+    const itens = produtos.map((p, i) => [p, i]).filter(([p]) => p.video).reverse();
+    document.getElementById("secVideo").style.display = itens.length ? "block" : "none";
+    const box = document.getElementById("listaVideo");
+    box.innerHTML = "";
+    itens.forEach(([p, i]) => box.appendChild(montarCard(p, i)));
+  }
+
+  function desenharCats() {
+    const extras = [...new Set(produtos.map(p => p.categoria).filter(c => c && !FIXAS.includes(c)))];
+    const box = document.getElementById("cats");
+    box.innerHTML = "";
+    [...FIXAS, ...extras].forEach(c => {
+      const b = document.createElement("button");
+      b.textContent = c;
+      if (c === filtro) b.className = "ativo";
+      b.onclick = () => { filtro = c; desenharCats(); desenhar(); };
+      box.appendChild(b);
+    });
+  }
+
+  function desenhar() {
+    const termo = document.getElementById("busca").value.toLowerCase();
+    const lista = document.getElementById("lista");
+    lista.innerHTML = "";
+    const itens = produtos.map((p, i) => [p, i]).filter(([p]) => {
+      if (!p.nome.toLowerCase().includes(termo)) return false;
+      if (filtro === "Todos") return true;
+      if (filtro === "Até R$ 20") return p.preco <= BARATO;
+      return p.categoria === filtro;
+    }).reverse();
+    if (!itens.length) { lista.innerHTML = '<div class="vazio">Nenhum produto aqui ainda.</div>'; return; }
+    itens.forEach(([p, i]) => lista.appendChild(montarCard(p, i)));
+  }
+
+  document.getElementById("busca").oninput = desenhar;
+
+  if (ADMIN) {
+    document.getElementById("admin").style.display = "block";
+    const aviso = msg => { const el = document.getElementById("aviso"); el.textContent = msg; setTimeout(() => el.textContent = "", 4000); };
+
+    document.getElementById("form").onsubmit = e => {
+      e.preventDefault();
+      const antigo = num(document.getElementById("fAntigo").value);
+      const p = {
+        nome: document.getElementById("fNome").value.trim(),
+        preco: num(document.getElementById("fPreco").value),
+        imagem: document.getElementById("fImg").value.trim(),
+        link: document.getElementById("fLink").value.trim(),
+        categoria: document.getElementById("fCat").value.trim() || "Outros",
+      };
+      if (antigo) p.precoAntigo = antigo;
+      if (document.getElementById("fVideo").checked) p.video = true;
+      if (document.getElementById("fDestaque").checked) { produtos.forEach(x => delete x.destaque); p.destaque = true; }
+      produtos.push(p);
+      salvar(); tudo();
+      e.target.reset();
+      aviso("✅ Produto adicionado! Quando terminar, toque em Copiar produtos.js");
+    };
+
+    document.getElementById("copiar").onclick = async () => {
+      const texto =
+`// LISTA DE PRODUTOS DA VITRINE
+// Pra adicionar produto: abra o site com ?admin=1 no final do link,
+// preencha o formulário, toque em "Copiar produtos.js" e cole aqui por cima de tudo.
+
+const LOJA = ${JSON.stringify(LOJA, null, 2)};
+
+const PRODUTOS = ${JSON.stringify(produtos, null, 2)};
+`;
+      try { await navigator.clipboard.writeText(texto); aviso("📋 Copiado! Agora cole no arquivo produtos.js lá no GitHub."); }
+      catch (e) { prompt("Copie o texto abaixo:", texto); }
+    };
+
+    document.getElementById("limpar").onclick = () => {
+      if (confirm("Voltar pra lista que está publicada?")) {
+        try { localStorage.removeItem(CHAVE); } catch (e) {}
+        produtos = PRODUTOS.slice(); tudo();
+      }
+    };
+  }
+
+  tudo();
+</script>
+</body>
+</html>
