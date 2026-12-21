@@ -16,7 +16,6 @@ const PRODUTOS = [
     "imagem": "https://placehold.co/600x600/ee4d2d/ffffff?text=Kit+Panelas",
     "link": "https://s.shopee.com.br/SEU-LINK-DE-AFILIADO",
     "categoria": "Cozinha",
-    "destaque": true,
     "video": true
   },
   {
@@ -26,5 +25,14 @@ const PRODUTOS = [
     "imagem": "https://placehold.co/600x600/2d9cee/ffffff?text=Organizador",
     "link": "https://s.shopee.com.br/SEU-LINK-DE-AFILIADO",
     "categoria": "Organização"
+  },
+  {
+    "nome": "Frigideira Antiaderente Preto Cobre",
+    "preco": 53.19,
+    "imagem": "https://down-br.img.susercontent.com/file/br-11134207-820mf-mwhcabuj9c0215@resize_w450_nl.webp",
+    "link": "https://s.shopee.com.br/4LLsx6QFsS",
+    "categoria": "Cozinha",
+    "precoAntigo": 68.2,
+    "destaque": true
   }
 ];
