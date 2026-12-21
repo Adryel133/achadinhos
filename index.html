@@ -90,6 +90,11 @@
       </div>
       <div id="aviso"></div>
     </form>
+    <div id="boxCodigo" style="display:none;margin-top:12px">
+      <div id="contaCodigo" style="font-size:.85rem;margin-bottom:6px;color:#333"></div>
+      <textarea id="codigoPronto" rows="6" readonly style="width:100%;font-family:monospace;font-size:.75rem;padding:8px;border:1px solid #ccc;border-radius:8px"></textarea>
+      <button class="b3" type="button" id="baixar" style="margin-top:6px">⬇️ Baixar produtos.js</button>
+    </div>
     <details style="margin-top:14px">
       <summary style="font-weight:700;cursor:pointer">📦 Importar vários de uma vez</summary>
       <p style="font-size:.85rem;margin:8px 0;line-height:1.4">Um produto por linha, nesta ordem, separando com <b>|</b> (ou colando de uma planilha):<br>
@@ -314,8 +319,20 @@ const LOJA = ${JSON.stringify(LOJA, null, 2)};
 
 const PRODUTOS = ${JSON.stringify(produtos, null, 2)};
 `;
-      try { await navigator.clipboard.writeText(texto); aviso("📋 Copiado! Agora cole no arquivo produtos.js lá no GitHub."); }
-      catch (e) { prompt("Copie o texto abaixo:", texto); }
+      const caixa = document.getElementById("codigoPronto");
+      caixa.value = texto;
+      document.getElementById("boxCodigo").style.display = "block";
+      document.getElementById("contaCodigo").textContent = `✅ Código com ${produtos.length} produto(s): ` + produtos.map(p => p.nome).join(" • ");
+      caixa.focus(); caixa.select();
+      let ok = false;
+      try { await navigator.clipboard.writeText(texto); ok = true; } catch (e) {}
+      if (!ok) { try { ok = document.execCommand("copy"); } catch (e) {} }
+      aviso(ok ? "📋 Copiado! Agora cole no produtos.js lá no GitHub (sem apertar Ctrl C antes)." : "Não consegui copiar sozinho: o código está selecionado na caixa, aperte Ctrl C.");
+    };
+    document.getElementById("baixar").onclick = () => {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([document.getElementById("codigoPronto").value], { type: "text/javascript" }));
+      a.download = "produtos.js"; a.click();
     };
 
     document.getElementById("limpar").onclick = () => {
